@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+:root {
+  --c-pink: 247 184 206; --c-pink-soft: 253 228 236; --c-pink-deep: 238 143 176; --c-pink-ink: 194 79 122;
+  --c-lav: 191 227 247; --c-lav-soft: 231 245 253; --c-lav-deep: 124 196 234;
+  --c-cream: 255 253 249; --c-butter: 255 240 174; --c-butter-deep: 245 217 107;
+  --c-night: 90 58 53; --c-night-2: 110 74 68; --c-night-3: 132 96 90;
+  --c-plum: 90 58 53; --c-plum-soft: 138 106 100; --c-plum-faint: 194 173 168;
+  --ink: 90 58 53; --page: 255 246 249; --grid: 247 184 206; --title: 159 214 242;
+  color-scheme: light;
+}
+/* Mode gelap: kertas jadi cokelat-malam, teks & garis jadi krem */
+.dark {
+  --c-pink: 142 63 94; --c-pink-soft: 74 42 56; --c-pink-deep: 231 127 163; --c-pink-ink: 255 157 190;
+  --c-lav: 31 51 64; --c-lav-soft: 28 43 54; --c-lav-deep: 94 160 196;
+  --c-cream: 43 31 36; --c-butter: 94 78 23; --c-butter-deep: 122 102 35;
+  --c-night: 22 16 20; --c-night-2: 36 26 31; --c-night-3: 50 38 44;
+  --c-plum: 243 227 223; --c-plum-soft: 203 176 170; --c-plum-faint: 122 98 94;
+  --ink: 10 6 8; --page: 27 19 23; --grid: 142 63 94; --title: 159 214 242;
+  color-scheme: dark;
+}
+.dark .bg-emerald-50,.dark .bg-emerald-100{background-color:#17382c;color:#bff0d8}
+.dark .bg-red-50,.dark .bg-red-100{background-color:#3d1d22;color:#ffd0d0}
+.dark .bg-slate-100,.dark .bg-amber-100{background-color:#332c36;color:#e6dce0}
+.dark :is(.bg-emerald-50,.bg-emerald-100,.bg-red-50,.bg-red-100,.bg-slate-100,.bg-amber-100) :is(p,span,b,div,dt,dd,h3){color:inherit}
+.dark .text-emerald-800{color:#9ae6c0}.dark .text-red-700,.dark .text-red-600{color:#ffb4b4}.dark .text-emerald-700{color:#8de0b4}
+.dark .bg-white{color:#4a2f2a}
+.dark img[src$=".png"][alt*="logo" i] { background: #fff; }
+
+/* MINCHII — gingham pink, kartu biru bergaris cokelat, judul bubble bergaris */
+@layer base {
+  /* Layar HP: skala rem diperkecil agar tampilan tidak terlalu besar */
+  @media (max-width: 639px) { html { font-size: 14px; } }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body {
+    @apply font-sans text-plum antialiased;
+    background-color: rgb(var(--page));
+    background-image:
+      linear-gradient(90deg, rgb(var(--grid) / 0.42) 50%, transparent 50%),
+      linear-gradient(rgb(var(--grid) / 0.42) 50%, transparent 50%);
+    background-size: 56px 56px;
+    background-attachment: fixed;
+  }
+  ::selection { background: rgb(var(--c-pink)); color: rgb(var(--c-plum)); }
+  :focus-visible { outline: 3px solid #7CC4EA; outline-offset: 2px; }
+}
+
+@layer components {
+  /* judul bubble: isi biru, garis cokelat, bayangan cokelat */
+  .title-pop {
+    font-family: Sniglet, Nunito, ui-rounded, sans-serif; font-weight: 800; color: #9FD6F2;
+    -webkit-text-stroke: 2.5px rgb(var(--ink)); paint-order: stroke fill; letter-spacing: .01em;
+    text-shadow: 3px 3px 0 rgb(var(--ink));
+  }
+  .title-pop-white { color: #fff; }
+  .title-pop-pink { color: #F7B8CE; }
+  .hand { font-family: "Patrick Hand", Nunito, cursive; }
+  /* buku catatan biru */
+  .notebook { @apply relative rounded-[28px] border-[2.5px] border-plum bg-lav p-3 shadow-ink sm:p-4; }
+  .notebook-paper { @apply rounded-[20px] border-[2.5px] border-plum bg-cream; }
+  .sticker { @apply rounded-3xl border-[2.5px] border-plum bg-cream shadow-ink; }
+  .chip-ink { @apply rounded-full border-2 border-plum bg-cream font-extrabold shadow-pop; }
+}
+
+@layer utilities {
+  .glass { @apply bg-white/60 ring-1 ring-white/70 backdrop-blur-md; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
