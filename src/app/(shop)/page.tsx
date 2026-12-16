@@ -1,16 +1,15 @@
 import Link from 'next/link';
 import { Bike, MapPin, MessageCircle, Search, Store, Ticket } from 'lucide-react';
-import { getBrands, getCategories, getPopular, getPromos, getStore } from '@/lib/data';
+import { getBrands, getPopular, getPromos, getStore } from '@/lib/data';
 import { rupiah } from '@/lib/format';
 import { BrandMark } from '@/components/BrandMark';
 import { ProductCard } from '@/components/ProductCard';
 import { FaqList } from '@/components/FaqList';
 import { Notebook, NumberedList, PopTitle } from '@/components/Notebook';
 import { StorePill } from '@/components/Shell';
-import { DrinkArt } from '@/components/DrinkArt';
 
 export default async function HomePage() {
-  const [{ settings, status }, brands, popular, promos, cats] = await Promise.all([getStore(), getBrands(), getPopular(8), getPromos(), getCategories()]);
+  const [{ settings, status }, brands, popular, promos] = await Promise.all([getStore(), getBrands(), getPopular(8), getPromos()]);
   const open = !!status?.is_open;
 
   return (
@@ -51,20 +50,6 @@ export default async function HomePage() {
           {brands.length === 0 && <p className="col-span-full sticker p-6 text-center">Belum ada brand aktif.</p>}
         </div>
       </section>
-
-      {/* Kategori */}
-      {cats.length > 0 && (
-        <section>
-          <PopTitle className="mb-4 text-3xl">Kategori minuman</PopTitle>
-          <div className="flex flex-wrap gap-2">
-            {cats.map((c) => (
-              <Link key={c.name} href={`/cari?q=${encodeURIComponent(c.name)}`} className="chip-ink inline-flex items-center gap-2 px-4 py-2 hover:bg-pink-soft">
-                <span className="h-6 w-5"><DrinkArt size={20} /></span>{c.name}<span className="text-xs text-plum-soft">{c.products}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* Populer */}
       {popular.length > 0 && (
