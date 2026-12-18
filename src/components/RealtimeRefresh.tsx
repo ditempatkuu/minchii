@@ -18,9 +18,8 @@ export function RealtimeRefresh({ tables, channel }: { tables: string[]; channel
     let ch = sb.channel(channelName(channel));
     tables.forEach((table) => { ch = ch.on('postgres_changes', { event: '*', schema: 'public', table }, refresh); });
     ch.subscribe();
-    const onFocus = () => document.visibilityState === 'visible' && refresh();
-    document.addEventListener('visibilitychange', onFocus);
-    return () => { clearTimeout(t); sb.removeChannel(ch); document.removeEventListener('visibilitychange', onFocus); };
+    // Tidak lagi memuat ulang setiap kali tab dibuka kembali (bikin halaman terasa lambat).
+    return () => { clearTimeout(t); sb.removeChannel(ch); };
   }, [router, channel, tables.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
