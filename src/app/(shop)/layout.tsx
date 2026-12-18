@@ -8,7 +8,8 @@ import { WelcomeDialog } from '@/components/WelcomeDialog';
 import { StoreStatusDialog } from '@/components/StoreStatusDialog';
 import { SetupNotice } from '@/components/SetupNotice';
 
-export const dynamic = 'force-dynamic';
+// Halaman publik disimpan siap-saji maks. 30 detik (lihat PUBLIC_REVALIDATE). Halaman yang memakai login/cookie tetap dinamis otomatis.
+export const revalidate = 30;
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   if (!hasSupabaseEnv) return <SetupNotice />;
