@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Bike, ChevronLeft, Clock, MapPin, Store, Users } from 'lucide-react';
-import { supabaseServer } from '@/lib/supabase/server';
+import { cache } from 'react';
+import { supabasePublic } from '@/lib/supabase/public';
 import { minutesLabel } from '@/lib/format';
 import type { OutletCatalog } from '@/lib/types';
 import { BrandMark } from '@/components/BrandMark';
@@ -10,13 +11,15 @@ import { CatalogView } from '@/components/CatalogView';
 import { PopTitle } from '@/components/Notebook';
 
 type Props = { params: Promise<{ id: string }> };
+export const revalidate = 30;
+// Kosong = halaman dibuat saat pertama dibuka, lalu disimpan siap-saji (diperbarui tiap 30 detik).
+export function generateStaticParams() { return []; }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-async function load(id: string) {
+const load = cache(async (id: string) => {
   if (!UUID.test(id)) return null;
-  const sb = await supabaseServer();
-  const { data } = await sb.rpc('get_outlet_catalog', { p_outlet_id: id });
+  const { data } = await supabasePublic().rpc('get_outlet_catalog', { p_outlet_id: id });
   return data as OutletCatalog | null;
-}
+});
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).id);
   return { title: d ? `${d.brand.name} — ${d.outlet.name}` : 'Outlet' };
