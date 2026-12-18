@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabasePublic } from '@/lib/supabase/public';
 import { getBrands } from '@/lib/data';
 import type { BrandOutlets } from '@/lib/types';
 import { NearestOutlets, type NearOutlet } from '@/components/NearestOutlets';
 import { PopTitle } from '@/components/Notebook';
 
 export const metadata: Metadata = { title: 'Outlet terdekat' };
+export const revalidate = 30;
 
 export default async function NearestPage() {
   const brands = (await getBrands()).filter((b) => b.is_available);
-  const sb = await supabaseServer();
+  const sb = supabasePublic();
   const per = await Promise.all(brands.map(async (b) => ({ b, d: (await sb.rpc('get_brand_outlets', { p_slug: b.slug })).data as BrandOutlets | null })));
   const outlets: NearOutlet[] = per.flatMap(({ b, d }) => (d?.outlets ?? []).map((o) => ({
     id: o.id, name: o.name, address: o.address, city: o.city, province: o.province,
