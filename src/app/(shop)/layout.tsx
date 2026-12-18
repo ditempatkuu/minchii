@@ -25,7 +25,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <StoreStatusDialog status={status} settings={settings} />
       <FloatingCart />
       <BottomNav />
-      <RealtimeRefresh channel="store-sync" tables={['store_settings', 'brands', 'products', 'promotions', 'outlets']} />
+      <RealtimeRefresh channel="store-sync" tables={['store_settings', 'brands', 'products', 'promotions']} />
     </CartProvider>
   );
 }
