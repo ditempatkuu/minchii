@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -10,11 +11,22 @@ import { PopTitle } from '@/components/Notebook';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ produk?: string }> };
 
-async function load(slug: string) {
+// cache(): judul tab & isi halaman memakai satu kali ambil data yang sama.
+// Hanya kolom yang dipakai kartu outlet yang dikirim ke HP (jam buka mingguan, info, dll. tidak ikut) supaya halaman ringan.
+const load = cache(async (slug: string) => {
   const sb = await supabaseServer();
   const { data } = await sb.rpc('get_brand_outlets', { p_slug: slug });
-  return data as BrandOutlets | null;
-}
+  const d = data as BrandOutlets | null;
+  if (!d) return null;
+  const outlets = d.outlets.map((o) => ({
+    id: o.id, name: o.name, province: o.province, city: o.city, district: o.district, address: o.address,
+    latitude: o.latitude, longitude: o.longitude, open_now: o.open_now,
+    accepts_pickup: o.accepts_pickup, accepts_delivery: o.accepts_delivery, queue_paused: o.queue_paused,
+    delivery_areas: o.delivery_areas.map((a) => ({ city: a.city })),
+    active_count: o.active_count, estimate_minutes: o.estimate_minutes,
+  })) as unknown as BrandOutlets['outlets'];
+  return { ...d, outlets };
+});
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).slug);
   return { title: d ? `Pilih outlet ${d.brand.name}` : 'Brand' };
