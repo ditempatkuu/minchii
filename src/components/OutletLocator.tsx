@@ -10,8 +10,24 @@ import { km, kmLabel, mapsRouteUrl, useUserLocation } from '@/lib/geo';
 
 const uniq = (xs: (string | null)[]) => Array.from(new Set(xs.filter(Boolean) as string[])).sort((a, b) => a.localeCompare(b, 'id'));
 
+/** Satu outlet dalam bentuk baris ringkas (urutan kolom tetap) dari halaman brand. */
+export type OutletRowLite = [
+  id: string, name: string, province: string, city: string, district: string | null, address: string,
+  latitude: number | null, longitude: number | null, open_now: boolean | null,
+  pickup: 0 | 1, delivery: 0 | 1, paused: 0 | 1, deliveryCities: string[], active_count: number, estimate_minutes: number,
+];
+type LiteOutlet = Pick<Outlet, 'id' | 'name' | 'province' | 'city' | 'district' | 'address' | 'latitude' | 'longitude' | 'open_now'
+  | 'accepts_pickup' | 'accepts_delivery' | 'queue_paused' | 'active_count' | 'estimate_minutes'> & { delivery_cities: string[] };
+
 /** Pencarian outlet: provinsi, kota/kabupaten, kecamatan, nama, dan lokasi (opsional). */
-export function OutletLocator({ outlets, brandName, productId }: { outlets: Outlet[]; brandName: string; productId: string | null }) {
+export function OutletLocator({ rows, brandName }: { rows: OutletRowLite[]; brandName: string }) {
+  const outlets = useMemo<LiteOutlet[]>(() => rows.map((r) => ({
+    id: r[0], name: r[1], province: r[2], city: r[3], district: r[4], address: r[5], latitude: r[6], longitude: r[7], open_now: r[8],
+    accepts_pickup: !!r[9], accepts_delivery: !!r[10], queue_paused: !!r[11], delivery_cities: r[12], active_count: r[13], estimate_minutes: r[14],
+  })), [rows]);
+  // ?produk=… dibaca di HP (bukan di server) supaya halaman brand bisa disimpan siap-saji.
+  const [productId, setProductId] = useState<string | null>(null);
+  useEffect(() => { setProductId(new URLSearchParams(window.location.search).get('produk')); }, []);
   const toast = useToast();
   const [prov, setProv] = useState('');
   const [city, setCity] = useState('');
@@ -79,7 +95,7 @@ export function OutletLocator({ outlets, brandName, productId }: { outlets: Outl
               <p className="mt-2 flex gap-1.5 text-sm"><MapPin size={16} className="mt-0.5 shrink-0" />{o.address}</p>
               <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold">
                 {o.accepts_pickup && <span className="chip-ink inline-flex items-center gap-1 px-2 py-1"><Store size={12} /> Pickup</span>}
-                {o.accepts_delivery && <span className="chip-ink inline-flex items-center gap-1 bg-pink-soft px-2 py-1"><Bike size={12} /> Delivery{o.delivery_areas.length ? ` · ${uniq(o.delivery_areas.map((a) => a.city)).join(', ')}` : ''}</span>}
+                {o.accepts_delivery && <span className="chip-ink inline-flex items-center gap-1 bg-pink-soft px-2 py-1"><Bike size={12} /> Delivery{o.delivery_cities.length ? ` · ${uniq(o.delivery_cities).join(', ')}` : ''}</span>}
                 <span className="chip-ink inline-flex items-center gap-1 bg-lav-soft px-2 py-1"><Users size={12} /> Antrean {o.active_count}</span>
                 <span className="chip-ink inline-flex items-center gap-1 bg-lav-soft px-2 py-1"><Clock size={12} /> {minutesLabel(o.estimate_minutes)}</span>
                 {d != null && <span className="chip-ink px-2 py-1">{kmLabel(d)}</span>}
