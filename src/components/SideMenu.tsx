@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { HelpCircle, Home, MapPin, Menu, MessageCircle, Radio, ScrollText, Search, ShoppingBag, Store, Ticket, X } from 'lucide-react';
@@ -61,7 +62,8 @@ export function SideMenu({ brands, settings }: { brands: Brand[]; settings: Stor
     <>
       <button ref={btnRef} type="button" aria-label="Buka menu" aria-expanded={open} aria-controls="side-menu" onClick={() => setOpen(true)}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-plum bg-cream shadow-pop transition hover:bg-pink-soft sm:h-10 sm:w-10"><Menu size={18} /></button>
-      {open && (
+      {/* Dipasang langsung di <body>: header punya efek blur yang membuat menu "terjebak" setinggi header. */}
+      {open && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[90]">
           <div className="absolute inset-0 bg-plum/50 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden />
           <aside id="side-menu" role="dialog" aria-modal="true" aria-label="Menu utama"
@@ -98,7 +100,8 @@ export function SideMenu({ brands, settings }: { brands: Brand[]; settings: Stor
               © {new Date().getFullYear()} MINCHII · penyedia jasa order independen, bukan bagian resmi {brandNames || 'brand mana pun'}.
             </p>
           </aside>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
