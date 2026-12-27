@@ -23,8 +23,8 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
         <p className="mt-1 text-xs font-bold"><Link className="hover:text-pink-ink" href="/faq#syarat">Syarat & Ketentuan</Link> · <Link className="hover:text-pink-ink" href="/faq">FAQ</Link></p>
       </div>
       <p className="mt-6 text-center text-xs text-plum-soft">
-        Copyright © {new Date().getFullYear()} webchA! ·{' '}
-        <a href="https://x.com/ditempatkuu" target="_blank" rel="noopener noreferrer" className="font-bold text-plum underline decoration-pink-deep decoration-2 underline-offset-2 hover:text-pink-ink">@ditempatkuu</a>
+        Copyright © 2026 web by chA! ·{' '}
+        <a href="https://x.com/ditempatkuuu" target="_blank" rel="noopener noreferrer" className="font-bold text-plum underline decoration-pink-deep decoration-2 underline-offset-2 hover:text-pink-ink">@ditempatkuuu</a>
       </p>
     </footer>
   );
